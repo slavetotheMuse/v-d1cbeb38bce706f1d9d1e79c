@@ -32,7 +32,7 @@
       return cache.get(name);
     }
     const nav = {
-      get hash(){return '#'+(location.hash.split('.')[1]||'room')},
+      get hash(){return '#'+(location.hash.split('.')[1]||'entry')},
       set hash(id){location.hash = token+'.'+id.replace(/^#/,'')},
       url(id){return '#'+token+'.'+id}
     };
