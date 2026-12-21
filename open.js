@@ -13,10 +13,13 @@
   try {
     const raw = atob(token.replace(/-/g,'+').replace(/_/g,'/') + '=');
     const key = await crypto.subtle.importKey('raw',Uint8Array.from(raw,c=>c.charCodeAt(0)),{name:'AES-GCM'},false,['decrypt']);
+    // Refresh the small viewer on entry. Its release ID versions every installation and detail.
+    let revision = Date.now().toString(36);
     async function read(file) {
-      const response = await fetch('./'+file,{credentials:'omit',referrerPolicy:'no-referrer',mode:'same-origin',redirect:'error'});
+      const response = await fetch('./'+file+'?v='+revision,{credentials:'omit',referrerPolicy:'no-referrer',mode:'same-origin',redirect:'error'});
       if (!response.ok) throw new Error('Unavailable');
       const b = new Uint8Array(await response.arrayBuffer());
+      if(file==='view.dat') revision = Array.from(b.subarray(0,12), x=>x.toString(16).padStart(2,'0')).join('');
       return crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:new TextEncoder().encode(file)},key,b.subarray(12));
     }
     const page = JSON.parse(new TextDecoder().decode(await read('view.dat')));
